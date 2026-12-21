@@ -35,7 +35,7 @@ app.use(
 
       return callback(new ApiError(403, `CORS blocked for origin: ${origin}`));
     },
-    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization", "x-visitor-id"],
     credentials: true,
   })
