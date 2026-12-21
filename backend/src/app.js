@@ -16,11 +16,18 @@ app.set("trust proxy", 1);
 // Security HTTP headers
 app.use(helmet());
 
-// Configure CORS from CLIENT_URL (supports comma-separated origins)
-const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
+// Configure CORS from CLIENT_URL (supports comma-separated origins) plus known app origins
+const envOrigins = (process.env.CLIENT_URL || "")
   .split(",")
   .map((origin) => origin.trim().replace(/\/$/, ""))
   .filter(Boolean);
+
+const defaultOrigins = [
+  "http://localhost:5173",
+  "https://blog-alpha-lemon-15.vercel.app",
+];
+
+const allowedOrigins = Array.from(new Set([...defaultOrigins, ...envOrigins]));
 
 app.use(
   cors({
