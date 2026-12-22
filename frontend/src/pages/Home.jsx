@@ -56,11 +56,21 @@ function Home() {
           setPagination(data.pagination);
         }
       } catch (err) {
-        console.error("Failed to fetch blogs:", err);
-        setError(
-          err.response?.data?.message ||
-            "Unable to load articles right now. Please make sure the backend server is running."
-        );
+        console.error("Failed to fetch blogs:", {
+          status: err.response?.status,
+          url: err.config?.url,
+          baseURL: err.config?.baseURL,
+          message: err.response?.data?.message || err.message,
+        });
+
+        const message = err.response?.data?.message;
+        if (err.response?.status === 403 && /CORS/i.test(message || "")) {
+          setError("Backend CORS settings blocked this frontend domain. Please allow this origin on the server.");
+        } else if (message) {
+          setError(message);
+        } else {
+          setError("Unable to load articles right now. Please check your connection or backend server.");
+        }
       } finally {
         setLoading(false);
       }
@@ -88,7 +98,7 @@ function Home() {
 
       <main>
         <section className="container hero">
-          <span className="eyebrow">PERSONAL JOURNAL</span>
+          <span className="eyebrow">Blog Page</span>
           <h1>
             Thoughts, stories &amp; <span>ideas</span> worth reading.
           </h1>

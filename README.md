@@ -1,178 +1,20 @@
-# MERN Stack Dynamic Blog Platform (`theblog.`)
-
-A clean, minimal, full-stack dynamic blog platform built with **MongoDB, Express.js, React (Vite), and Node.js**.
-
-Public visitors can read articles, search by title, sort, paginate, like/unlike posts (with duplicate-like prevention backed by a MongoDB unique index), post comments, and share blog URLs — without creating an account.
-
-Administrators can securely sign in with JWT + bcrypt authentication, create/edit/delete blogs, upload images/GIFs/videos to Cloudinary (or use external media URLs), and moderate comments.
-
----
-
-## Features
-
-### Public User Features
-- View paginated published blogs with publishing dates, excerpts, media, like count, and comment count
-- Search blogs by title (debounced) and sort by newest, oldest, or title (A–Z)
-- View full blog details with image, GIF, or video playback
-- Like and unlike blogs (anonymous browser ID via `x-visitor-id` header + MongoDB unique compound index `{ blog: 1, visitorId: 1 }`)
-- Add and view comments with length validation
-- Copy/share individual blog URL
-
-### Admin Features
-- Secure admin login (`POST /api/auth/login`) with bcrypt password hashing and JWT expiration
-- No public registration — first admin is created using `backend/scripts/createAdmin.js`
-- Protected admin dashboard (`/admin/dashboard`) verified with `GET /api/auth/me`
-- Create, edit, and delete blog posts
-- Upload images, GIFs, or videos to Cloudinary via Multer (`memoryStorage`) OR attach external media URLs
-- Automatic cleanup of old Cloudinary assets when media is replaced/removed or a blog is deleted
-- Automatic cleanup of associated likes and comments when a blog is deleted
-- Admin-only comment deletion directly from the blog details page
-
-### Security & Backend Highlights
-- MVC + Service Layer architecture (`routes` → `middlewares` → `controllers` → `services` → `models`)
-- Centralized error handler (`ApiError`, `ApiResponse`, `asyncHandler`)
-- `helmet` security headers
-- Configurable `cors` using `CLIENT_URL`
-- `express-rate-limit` on login and public like/comment endpoints
-- Input validation and MongoDB `ObjectId` validation
-- Strict Multer MIME type and file size validation (images/GIFs ≤ 10 MB, videos ≤ 20 MB)
-
----
-
-## Folder Structure
-
-```text
-mern-blog-platform/
-├── backend/
-│   ├── scripts/
-│   │   └── createAdmin.js          # CLI/env script to seed the first admin
-│   ├── src/
-│   │   ├── config/                 # MongoDB (cached) & Cloudinary setup
-│   │   ├── constants/              # Role constants
-│   │   ├── controllers/            # Thin HTTP request/response handlers
-│   │   ├── middlewares/            # Auth, Multer upload, validation, errors
-│   │   ├── models/                 # Admin, Blog, Comment, Like schemas
-│   │   ├── routes/                 # Auth, Blog, and Interaction routes
-│   │   ├── services/               # Business logic & Cloudinary service
-│   │   ├── utils/                  # ApiError, ApiResponse, asyncHandler, JWT
-│   │   ├── validators/             # Input validation rules
-│   │   ├── app.js                  # Express app configuration
-│   │   └── server.js               # Entry point (local + Vercel export)
-│   ├── .env.example
-│   ├── package.json
-│   └── vercel.json
-│
-├── frontend/
-│   ├── src/
-│   │   ├── components/             # Navbar, Footer, BlogCard, CommentSection, ProtectedRoute
-│   │   ├── context/                # AuthContext (JWT login/logout/session)
-│   │   ├── pages/                  # Home, BlogDetails, AdminLogin, AdminDashboard
-│   │   ├── routes/                 # AppRoutes
-│   │   ├── services/               # Axios instance with interceptors & visitor ID
-│   │   ├── App.jsx
-│   │   ├── index.css
-│   │   └── main.jsx
-│   ├── .env.example
-│   ├── package.json
-│   └── vercel.json
-│
-├── API_DOCUMENTATION.md
-├── MERN_Blog_Platform.postman_collection.json
-├── PROJECT_DOCUMENTATION_AND_INTERVIEW_PREPARATION.md
-└── README.md
-```
-
----
-
-## Local Setup
-
-### Prerequisites
-- Node.js `>= 18`
-- MongoDB Atlas connection string (or local MongoDB)
-- Cloudinary account (optional if you only use external media URLs)
-
-### 1. Backend Setup
-```bash
+How to run the project
+1. Start the backend
 cd backend
 npm install
-cp .env.example .env
-```
-
-Fill in `backend/.env`:
-```env
-PORT=5000
-NODE_ENV=development
-MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/mern_blog?retryWrites=true&w=majority
-JWT_SECRET=use_a_long_random_secret_string
-JWT_EXPIRES_IN=7d
-CLIENT_URL=http://localhost:5173
-CLOUDINARY_CLOUD_NAME=your_cloud_name
-CLOUDINARY_API_KEY=your_api_key
-CLOUDINARY_API_SECRET=your_api_secret
-ADMIN_NAME=Admin
-ADMIN_EMAIL=admin@example.com
-ADMIN_PASSWORD=ChangeMe123!
-```
-
-Create the first admin user:
-```bash
-npm run create-admin
-```
-*(Or pass CLI args: `node scripts/createAdmin.js "Your Name" "admin@example.com" "StrongPass123"`)*
-
-Start the backend:
-```bash
 npm run dev
-```
-Backend runs at `http://localhost:5000` (health check: `GET http://localhost:5000/api/health`).
 
-### 2. Frontend Setup
-```bash
+
+2. Start the frontend
+
+Open another terminal:
 cd frontend
 npm install
-cp .env.example .env
-```
-
-Ensure `frontend/.env` contains:
-```env
-VITE_API_URL=http://localhost:5000/api
-```
-
-Start the frontend:
-```bash
 npm run dev
-```
-Frontend runs at `http://localhost:5173`.
 
----
 
-## Deployment on Vercel
+3. Open the website
+http://localhost:5173
 
-### Backend Project (`backend/`)
-1. Import this repo in Vercel and set **Root Directory** to `backend`.
-2. `backend/vercel.json` is already configured to route all requests to `src/server.js`.
-3. Add Environment Variables in Vercel:
-   - `NODE_ENV=production`
-   - `MONGODB_URI`
-   - `JWT_SECRET`
-   - `JWT_EXPIRES_IN=7d`
-   - `CLIENT_URL=https://your-frontend.vercel.app` (comma-separate if you have multiple domains)
-   - `CLOUDINARY_CLOUD_NAME`
-   - `CLOUDINARY_API_KEY`
-   - `CLOUDINARY_API_SECRET`
-4. Deploy and copy the backend URL (e.g., `https://your-backend.vercel.app`).
-
-### Frontend Project (`frontend/`)
-1. Import this repo in Vercel as a second project and set **Root Directory** to `frontend`.
-2. Framework preset: **Vite** (`npm run build`, output directory `dist`).
-3. `frontend/vercel.json` already includes SPA rewrites so `/blog/:id` and `/admin/dashboard` work on refresh.
-4. Add Environment Variable:
-   - `VITE_API_URL=https://your-backend.vercel.app/api`
-5. Deploy, then update `CLIENT_URL` in the backend Vercel project to match the exact frontend URL and redeploy the backend if needed.
-
----
-
-## Documentation
-- [API_DOCUMENTATION.md](./API_DOCUMENTATION.md) — Complete REST API reference
-- [PROJECT_DOCUMENTATION_AND_INTERVIEW_PREPARATION.md](./PROJECT_DOCUMENTATION_AND_INTERVIEW_PREPARATION.md) — Detailed beginner-friendly architecture guide & 65+ interview Q&A
-- [MERN_Blog_Platform.postman_collection.json](./MERN_Blog_Platform.postman_collection.json) — Importable Postman collection
+to create admin credential
+npm run create-admin
